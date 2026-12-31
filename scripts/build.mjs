@@ -61,6 +61,19 @@ function absolutizeUrls(html, repo) {
   });
 }
 
+// First sentence of the README's first paragraph, as plain text. Describes repos
+// that have no description set on GitHub.
+function readmeSummary(readme) {
+  const paragraph = marked
+    .lexer(readme)
+    .find((t) => t.type === 'paragraph' && !/^\s*(!\[|\[!\[|<)/.test(t.raw));
+  if (!paragraph) return null;
+  const plain = (tokens) =>
+    tokens.map((t) => (t.type === 'image' ? '' : t.tokens ? plain(t.tokens) : t.type === 'br' ? ' ' : t.text)).join('');
+  const text = plain(paragraph.tokens).replace(/\s+/g, ' ').trim();
+  return text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+}
+
 function formatDate(iso) {
   return new Date(iso).toISOString().slice(0, 10);
 }
@@ -224,6 +237,7 @@ await fs.mkdir(outDir, { recursive: true });
 for (const repo of repos) {
   console.log(`Building page for ${repo.name}…`);
   const readme = await github(`${API}/repos/${repo.full_name}/readme`, 'application/vnd.github.raw+json');
+  if (!repo.description && readme) repo.description = readmeSummary(readme);
   const readmeHtml = readme ? absolutizeUrls(await marked.parse(readme), repo) : null;
   const dir = path.join(outDir, 'repos', repo.name);
   await fs.mkdir(dir, { recursive: true });
