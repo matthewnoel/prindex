@@ -10,7 +10,7 @@ Add the **`prindex` topic** to any public repo (repo page → gear icon next to 
 
 Each listed repo gets:
 
-- a card on the homepage
+- a card on the homepage, with the repo's GitHub description, or else the first sentence of its README
 - its own page at `/repos/<name>/` with the README rendered as HTML, relative images rewritten to `raw.githubusercontent.com`
 - SEO plumbing: unique title/meta description, canonical URL, Open Graph/Twitter tags, JSON-LD (`3DModel` per repo, `ItemList` on the index), and `sitemap.xml`
 
